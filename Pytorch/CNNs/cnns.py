@@ -107,17 +107,18 @@ class CNNs(module.BaseModule):
                 loss, grad_outputs = self.backward(y, y_pred)
                 self.opti.run(self.step)
 
-                if abs(loss - last_loss).item() < delta:
-                    patience_count += 1
-                    if patience_count >= patience:
-                        return it
-                else:
-                    patience_count = 0
-                last_loss = loss
-                total_loss += loss.item()
+                total_loss += (loss.item() * (end - start))
                 self.step += 1
 
-            total_loss = (total_loss * batch_size) / N
+            total_loss = total_loss / N
+            if abs(total_loss - last_loss) < delta:
+                patience_count += 1
+                if patience_count >= patience:
+                    return it
+            else:
+                patience_count = 0
+            last_loss = total_loss
+
             if testing_stride != -1 and it % testing_stride == 0:
                 pred = self.predict(device, test_data)
                 display.show_accuracy_rate_and_number_iterations(device, pred, test_label, it)

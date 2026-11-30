@@ -41,7 +41,7 @@ class Momentums:
     def __init__(self, device, layers, eta = 0.01, gamma = 0.9, decay_rate = 1e-3, weight_decay = 0.01, decay_part = [[0]]):
         self.momens = []
         for i in range(len(layers)):
-            self.momens.append(Momentum(device, layers[i], eta, gamma, decay_rate, weight_decay, decay_part[i]))
+            self.momens.append(Momentum(device, layers[i], eta, gamma, decay_rate, weight_decay, [0]))
 
     def run(self, it):
         for momen in self.momens:
