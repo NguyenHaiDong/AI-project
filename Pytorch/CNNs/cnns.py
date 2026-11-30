@@ -54,15 +54,24 @@ class CNNs(module.BaseModule):
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.02),
                 pool.Max_Pooling(),
-                flatten.Flatten()
+
+                conv.Conv(device, 256, 512),
+                batch_norm.Batch_Normalization(device, 512),
+                activations.ReLu(alpha = 0.02),
+
+                conv.Conv(device, 512, 1024),
+                batch_norm.Batch_Normalization(device, 1024),
+                activations.ReLu(alpha = 0.02),
+                pool.Max_Pooling(),
+                flatten.GAP()
             ]
         )
 
-        self.nn_mlps = mlps.MLPs(device, 36864, c_out)
+        self.nn_mlps = mlps.MLPs(device, 1024, c_out)
         self.opti = momentum.Momentums(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-            eta = 0.01
+            eta = 0.018
         )
         self.step = 0
 
