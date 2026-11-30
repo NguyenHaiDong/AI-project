@@ -13,6 +13,8 @@ import layers.flatten as flatten
 import layers.pool as pool
 
 import optimizer.adam as adam
+import optimizer.momentum as momentum
+
 import Algorithm.tool_for_nn as tool
 import MLPs.mlps as mlps
 import display
@@ -57,10 +59,10 @@ class CNNs(module.BaseModule):
         )
 
         self.nn_mlps = mlps.MLPs(device, 36864, c_out)
-        self.opti = adam.Adams(
+        self.opti = momentum.Momentums(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-            eta = 0.005
+            eta = 0.01
         )
         self.step = 0
 
