@@ -24,5 +24,5 @@ def clamp_grad(list_g, max_norm = 1.0):
         for g in list_g:
             g.mul_(clip_coef)
 
-def get_better_randn(n):
-    return (2.0 / n) ** 0.5
+def get_better_randn(n, alpha = 0.01):
+    return (2.0 / (n * (1.0 + alpha ** 2))) ** 0.5

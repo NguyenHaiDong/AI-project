@@ -73,7 +73,7 @@ class Fit_Manager:
         self.patience_count = 0
         pass
 
-    def run(self, N, delta, patience, it, is_test = False, test_batch = 10, test_data = None, test_label = None):
+    def check(self, N, delta, patience):
         self.cur_cost = (self.cur_cost / N).item()
         if abs(self.cur_cost - self.last_cost) <= delta:
             self.patience_count += 1
@@ -82,13 +82,14 @@ class Fit_Manager:
         else:
             self.patience_count = 0
         self.last_cost = self.cur_cost
-
-        if is_test == True and it % test_batch == 0:
-            print(f"Done It #{it}")
-        elif it % test_batch == 0:
-            pred = self.predict(test_data)
-            display.show_accuracy_rate_and_number_iterations(pred, test_label, it)
         return False
+
+    def run_test(self, device, it, max_it, is_test, test_batch, test_data, test_label, path_save_per_test_batch, predict_func, save_func):
+        if is_test == True and it % test_batch == 0:
+            pred = predict_func(device, test_data)
+            # save_func(path_save_per_test_batch + " epoch #" + str(int(it / test_batch)) + ".pt")
+            display.show_accuracy_rate_and_number_iterations(device, pred, test_label, it)
+        print(f"Epoch {it}/{max_it} - Cost: {self.cur_cost:.4f}")
 
     def update_cost(self, y, A, func, start, end):
         self.cur_cost += func(y, A) * (end - start)
