@@ -63,9 +63,9 @@ start_time = algorithm.open_clock()
 # )
 
 train_data, train_label, test_data, test_label = data_info.load_celeba(
-    image_path = "/Users/nguyenhaidong/DES/AI/assets/LARGE_FACE/img_align_celeba",
-    attribute_path = "/Users/nguyenhaidong/DES/AI/assets/LARGE_FACE/list_attr_celeba.csv",
-    number_images = 5000,
+    image_path = "/kaggle/working/AI-project/Pytorch/assets/LARGE_FACE/img_align_celeba",
+    attribute_path = "/kaggle/working/AI-project/Pytorch/assets/LARGE_FACE/list_attr_celeba.csv",
+    number_images = 25000,
     channels = 3,
     labels = None,  
     image_size = [96, 96],
