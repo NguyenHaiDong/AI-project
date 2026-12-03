@@ -59,17 +59,17 @@ class CNNs(module.BaseModule):
         )
 
         self.nn_mlps = mlps.MLPs(device, 36864, c_out)
-        # self.opti = adam.Adams(
-        #     device = device,
-        #     layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-        #     eta = 0.003, weight_decay = 0.01
-        # )
-
-        self.opti = momentum.Momentums(
+        self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-            eta = 0.015
+            eta = 0.003, weight_decay = 0.01
         )
+
+        # self.opti = momentum.Momentums(
+        #     device = device,
+        #     layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
+        #     eta = 0.015
+        # )
         self.step = 0
 
 
