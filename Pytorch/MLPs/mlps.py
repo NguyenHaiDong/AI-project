@@ -21,15 +21,15 @@ class MLPs(module.BaseModule):
 
         self.sequential = net.Sequential(
             layers = [
-                linear.Linear(device, c_in, 256),
-                batch_norm.Batch_Normalization(device = device, c_in = 256, dim = (0)),
+                linear.Linear(device, c_in, 128),
+                batch_norm.Batch_Normalization(device = device, c_in = 128, dim = (0)),
                 activations.ReLu(alpha = 0.02),
-                drop_out.Drop_out(drop_out = 0.25),
+                drop_out.Drop_out(drop_out = 0.075),
 
-                linear.Linear(device, 256, 64),
+                linear.Linear(device, 128, 64),
                 batch_norm.Batch_Normalization(device = device, c_in = 64, dim = (0)),
                 activations.ReLu(alpha = 0.02),
-                drop_out.Drop_out(drop_out = 0.25),
+                drop_out.Drop_out(drop_out = 0.08),
 
                 linear.Linear(device, 64, c_out),
                 activations.Sigmoid()

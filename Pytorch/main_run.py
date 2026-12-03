@@ -82,7 +82,7 @@ test_label = test_label.to(device)
 
 nn_cnns = cnns.CNNs(device, train_data.shape[1], 40)
 it = nn_cnns.fit(
-    device, train_data, train_label, batch_size = 128, max_it = 100,
+    device, train_data, train_label, batch_size = 128, max_it = 300,
     patience = 10, delta = 1e-4,
     testing_stride = 5, test_data = test_data, test_label = test_label
 )

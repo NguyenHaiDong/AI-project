@@ -32,47 +32,45 @@ class CNNs(module.BaseModule):
 
         self.sequential = net.Sequential(
             layers = [
-                conv.Conv(device, c_in, 16),
+                conv.Conv(device, stride = 1, c_in = c_in, c_out = 16),
                 batch_norm.Batch_Normalization(device, 16),
                 activations.ReLu(alpha = 0.02),
                 pool.Max_Pooling(),
 
-                conv.Conv(device, 16, 32),
+                conv.Conv(device, stride = 1, c_in = 16, c_out = 32),
                 batch_norm.Batch_Normalization(device, 32),
                 activations.ReLu(alpha = 0.02),
+                pool.Max_Pooling(),
 
-                conv.Conv(device, 32, 64),
+                conv.Conv(device, stride = 1, c_in = 32, c_out = 64),
                 batch_norm.Batch_Normalization(device, 64),
                 activations.ReLu(alpha = 0.02),
                 pool.Max_Pooling(),
 
-                conv.Conv(device, 64, 128),
+                conv.Conv(device, stride = 1, c_in = 64, c_out = 128),
                 batch_norm.Batch_Normalization(device, 128),
                 activations.ReLu(alpha = 0.02),
+                pool.Max_Pooling(),
 
-                conv.Conv(device, 128, 256),
+                conv.Conv(device, stride = 1, c_in = 128, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.02),
-                pool.Max_Pooling(),
-
-                conv.Conv(device, 256, 512),
-                batch_norm.Batch_Normalization(device, 512),
-                activations.ReLu(alpha = 0.02),
-
-                conv.Conv(device, 512, 1024),
-                batch_norm.Batch_Normalization(device, 1024),
-                activations.ReLu(alpha = 0.02),
-                pool.Max_Pooling(),
-                flatten.GAP()
+                flatten.Flatten()
             ]
         )
 
-        self.nn_mlps = mlps.MLPs(device, 1024, c_out)
-        self.opti = momentum.Momentums(
+        self.nn_mlps = mlps.MLPs(device, 9216, c_out)
+        self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-            eta = 0.018
+            eta = 0.003
         )
+        
+        # self.opti = momentum.Momentums(
+        #     device = device,
+        #     layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
+        #     eta = 0.015
+        # )
         self.step = 0
 
 
