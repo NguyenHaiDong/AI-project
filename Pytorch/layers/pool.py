@@ -9,20 +9,21 @@ import Algorithm.algorithm as algorithm
 
 
 class Max_Pooling(module.BaseModule):
-    def __init__(self, kernel_size = 2, stride = 2, padding = 0):
+    def __init__(self, kernel_size = 2, stride = 2, padding = 0, dilation = 1):
         super().__init__()
         self.kernel_size = kernel_size
         self.stride = stride
         self.padding = padding
+        self.dilation = dilation
         self.cache = None
 
 
     def forward(self, A):
         N, C, H, W = A.shape
-        H_out = (H + 2 * self.padding - self.kernel_size) // self.stride + 1
-        W_out = (W + 2 * self.padding - self.kernel_size) // self.stride + 1
+        H_out = (H + 2 * self.padding - self.dilation * (self.kernel_size - 1) - 1) // self.stride + 1
+        W_out = (W + 2 * self.padding - self.dilation * (self.kernel_size - 1) - 1) // self.stride + 1
 
-        A_unfold = F.unfold(A, kernel_size = self.kernel_size, stride = self.stride, padding = self.padding)
+        A_unfold = F.unfold(A, kernel_size = self.kernel_size, stride = self.stride, padding = self.padding, dilation = self.dilation)
         A_unfold = A_unfold.view(N, C, self.kernel_size * self.kernel_size, H_out * W_out)
 
         values, indices = torch.max(A_unfold, dim = 2)
@@ -45,4 +46,4 @@ class Max_Pooling(module.BaseModule):
         A_unfold.scatter_(dim = 2, index = indices.unsqueeze(2), src = A_flat)
         A_unfold = A_unfold.view(N, C * self.kernel_size * self.kernel_size, A_unfold.shape[-1])
 
-        return F.fold(A_unfold, output_size = (H, W), kernel_size = self.kernel_size, stride = self.stride, padding = self.padding)
+        return F.fold(A_unfold, output_size = (H, W), kernel_size = self.kernel_size, stride = self.stride, padding = self.padding, dilation = self.dilation)

@@ -34,38 +34,37 @@ class CNNs(module.BaseModule):
             layers = [
                 conv.Conv(device, stride = 1, c_in = c_in, c_out = 16),
                 batch_norm.Batch_Normalization(device, 16),
-                activations.ReLu(alpha = 0.02),
+                activations.ReLu(alpha = 0.01),
                 pool.Max_Pooling(),
 
                 conv.Conv(device, stride = 1, c_in = 16, c_out = 32),
                 batch_norm.Batch_Normalization(device, 32),
-                activations.ReLu(alpha = 0.02),
+                activations.ReLu(alpha = 0.01),
                 pool.Max_Pooling(),
 
                 conv.Conv(device, stride = 1, c_in = 32, c_out = 64),
                 batch_norm.Batch_Normalization(device, 64),
-                activations.ReLu(alpha = 0.02),
+                activations.ReLu(alpha = 0.01),
                 pool.Max_Pooling(),
 
                 conv.Conv(device, stride = 1, c_in = 64, c_out = 128),
                 batch_norm.Batch_Normalization(device, 128),
-                activations.ReLu(alpha = 0.02),
-                pool.Max_Pooling(),
+                activations.ReLu(alpha = 0.01),
 
                 conv.Conv(device, stride = 1, c_in = 128, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
-                activations.ReLu(alpha = 0.02),
+                activations.ReLu(alpha = 0.01),
                 flatten.Flatten()
             ]
         )
 
-        self.nn_mlps = mlps.MLPs(device, 9216, c_out)
+        self.nn_mlps = mlps.MLPs(device, 36864, c_out)
         self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
-            eta = 0.003
+            eta = 0.003, weight_decay = 0.01
         )
-        
+
         # self.opti = momentum.Momentums(
         #     device = device,
         #     layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
@@ -127,25 +126,35 @@ class CNNs(module.BaseModule):
             last_loss = total_loss
 
             if testing_stride != -1 and it % testing_stride == 0:
-                pred = self.predict(device, test_data)
-                display.show_accuracy_rate_and_number_iterations(device, pred, test_label, it)
+                pred = self.predict(device, test_data, is_need_original_y = True)
+                display.show_accuracy_rate_and_number_iterations(device, pred[0], test_label, it)
                 self.sequential.train()
                 self.nn_mlps.train()
+
+                loss = self.nn_mlps.sequential.get_loss(test_label, pred[1])[0]
+                print("TEST LOSS: " + str(loss.item()))
             else:
                 print("IT #" + str(it) + ": " + "LOSS " + str(total_loss))
         return max_it
 
 
-    def predict(self, device, inputs, batch_size = 64, threshold = 0.5):
+    def predict(self, device, inputs, batch_size = 64, threshold = 0.5, is_need_original_y = False):
         self.sequential.eval()
         self.nn_mlps.eval()
+
         list_y = []
+        ori_y = []
 
         for start in range(0, inputs.shape[0], batch_size):
             end = min(inputs.shape[0], start + batch_size)
             x = inputs[start : end].to(device)
 
             pred = self.forward(x)
+            if is_need_original_y:
+                ori_y.append(pred)
             y = (pred >= threshold).float()
             list_y.append(y)
+
+        if is_need_original_y:
+            return torch.cat(list_y, dim = 0), torch.cat(ori_y, dim = 0)
         return torch.cat(list_y, dim = 0)

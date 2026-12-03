@@ -21,17 +21,17 @@ class MLPs(module.BaseModule):
 
         self.sequential = net.Sequential(
             layers = [
-                linear.Linear(device, c_in, 128),
+                linear.Linear(device, c_in, 256),
+                batch_norm.Batch_Normalization(device = device, c_in = 256, dim = (0)),
+                activations.ReLu(alpha = 0.01),
+                drop_out.Drop_out(drop_out = 0.2),
+
+                linear.Linear(device, 256, 128),
                 batch_norm.Batch_Normalization(device = device, c_in = 128, dim = (0)),
-                activations.ReLu(alpha = 0.02),
-                drop_out.Drop_out(drop_out = 0.075),
+                activations.ReLu(alpha = 0.01),
+                drop_out.Drop_out(drop_out = 0.5),
 
-                linear.Linear(device, 128, 64),
-                batch_norm.Batch_Normalization(device = device, c_in = 64, dim = (0)),
-                activations.ReLu(alpha = 0.02),
-                drop_out.Drop_out(drop_out = 0.08),
-
-                linear.Linear(device, 64, c_out),
+                linear.Linear(device, 128, c_out),
                 activations.Sigmoid()
             ]
         )
@@ -39,7 +39,7 @@ class MLPs(module.BaseModule):
         self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters(),
-            eta = 0.005,
+            eta = 0.003,
         )
         self.fit_manager = tool.Fit_Manager(device)
 
@@ -48,7 +48,7 @@ class MLPs(module.BaseModule):
         return self.sequential.forward(inputs)
 
     def backward(self, y_true, y_pred):
-        loss, grad_outputs = self.sequential.layers[-1].loss(y_true, y_pred)
+        loss, grad_outputs = self.sequential.layers[-1].get_loss(y_true, y_pred)
         return (loss, self.sequential.backward(grad_outputs))
 
     def gradient_descent(self, it):
@@ -81,7 +81,7 @@ class MLPs(module.BaseModule):
                 y = label[batch_index].to(device)
 
                 y_pred = self.forward(x)
-                loss, grad_outputs = self.backward(y_pred)
+                loss, grad_outputs = self.backward(y, y_pred)
                 self.opti.run(it)
 
                 if loss < delta:

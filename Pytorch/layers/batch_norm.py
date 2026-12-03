@@ -63,7 +63,4 @@ class Batch_Normalization(module.BaseModule):
         Z_grad = (self.gamma.data / self.inv_var) * (
             Z_hat_grad - (self.beta.grad / m) - self.Z_hat * (self.gamma.grad / m)
         )
-
-        self.gamma.data -= self.eta * self.gamma.grad
-        self.beta.data -= self.eta * self.beta.grad
         return Z_grad
