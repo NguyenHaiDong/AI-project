@@ -474,9 +474,9 @@ def load_celeba(
     raw_labels[raw_labels == -1] = 0
     all_labels = torch.tensor(raw_labels, dtype=torch.float32, device=target_device)
 
-    # Nếu chỉ có 1 nhãn thì làm phẳng thành vector một chiều
-    if len(selected_labels) == 1:
-        all_labels = all_labels.squeeze(dim=-1)
+    # # Nếu chỉ có 1 nhãn thì làm phẳng thành vector một chiều
+    # if len(selected_labels) == 1:
+    #     all_labels = all_labels.squeeze(dim=-1)
 
     # 3. Chuỗi biến đổi hình ảnh
     transform_operations = [transforms.Resize(tuple(image_size))]

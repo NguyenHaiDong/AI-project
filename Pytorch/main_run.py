@@ -65,9 +65,9 @@ start_time = algorithm.open_clock()
 train_data, train_label, test_data, test_label = data_info.load_celeba(
     image_path = "/Users/nguyenhaidong/DES/AI/assets/LARGE_FACE/img_align_celeba",
     attribute_path = "/Users/nguyenhaidong/DES/AI/assets/LARGE_FACE/list_attr_celeba.csv",
-    number_images = 10000,
+    number_images = 5000,
     channels = 3,
-    labels = None,  
+    labels = 40,  
     image_size = [96, 96],
     divide = [75.0, 25.0],
 )

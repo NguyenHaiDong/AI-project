@@ -54,11 +54,16 @@ class CNNs(module.BaseModule):
                 conv.Conv(device, stride = 1, c_in = 128, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.01),
+
+                conv.Conv(device, stride = 1, c_in = 256, c_out = 16),
+                batch_norm.Batch_Normalization(device, 16),
+                activations.ReLu(alpha = 0.01),
                 flatten.Flatten()
             ]
         )
 
-        self.nn_mlps = mlps.MLPs(device, 36864, c_out)
+        # 36864 / 16
+        self.nn_mlps = mlps.MLPs(device, 2304, c_out)
         self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
