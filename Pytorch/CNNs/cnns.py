@@ -70,7 +70,7 @@ class CNNs(module.BaseModule):
         #     layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
         #     eta = 0.015
         # )
-        self.step = 0
+        self.step = 1
 
 
     def forward(self, inputs):

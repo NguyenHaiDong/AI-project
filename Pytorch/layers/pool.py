@@ -1,9 +1,6 @@
 import torch
 import torch.nn.functional as F
-
 import core.module as module
-import core.parameter as parameter
-import Algorithm.algorithm as algorithm
 
 
 
@@ -40,7 +37,7 @@ class Max_Pooling(module.BaseModule):
         indices, shape = self.cache
         N, C, H, W = shape
 
-        A_flat = dout.view(N, C, 1, -1)
+        A_flat = dout.reshape(N, C, 1, -1)
 
         A_unfold = torch.zeros(N, C, self.kernel_size * self.kernel_size, A_flat.shape[-1], dtype = dout.dtype, device = dout.device)
         A_unfold.scatter_(dim = 2, index = indices.unsqueeze(2), src = A_flat)
