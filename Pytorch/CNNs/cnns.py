@@ -32,12 +32,7 @@ class CNNs(module.BaseModule):
 
         self.sequential = net.Sequential(
             layers = [
-                conv.Conv(device, stride = 1, c_in = c_in, c_out = 16),
-                batch_norm.Batch_Normalization(device, 16),
-                activations.ReLu(alpha = 0.01),
-                pool.Max_Pooling(),
-
-                conv.Conv(device, stride = 1, c_in = 16, c_out = 32),
+                conv.Conv(device, stride = 1, c_in = c_in, c_out = 32),
                 batch_norm.Batch_Normalization(device, 32),
                 activations.ReLu(alpha = 0.01),
                 pool.Max_Pooling(),
@@ -50,8 +45,14 @@ class CNNs(module.BaseModule):
                 conv.Conv(device, stride = 1, c_in = 64, c_out = 128),
                 batch_norm.Batch_Normalization(device, 128),
                 activations.ReLu(alpha = 0.01),
+                pool.Max_Pooling(),
 
                 conv.Conv(device, stride = 1, c_in = 128, c_out = 256),
+                batch_norm.Batch_Normalization(device, 256),
+                activations.ReLu(alpha = 0.01),
+                pool.Max_Pooling(),
+
+                conv.Conv(device, stride = 1, c_in = 256, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.01),
                 pool.Average_Pooling(),
@@ -64,7 +65,7 @@ class CNNs(module.BaseModule):
         )
 
         # 36864 / 16
-        self.nn_mlps = mlps.MLPs(device, 2304//2, c_out)
+        self.nn_mlps = mlps.MLPs(device, 288, c_out)
         self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
