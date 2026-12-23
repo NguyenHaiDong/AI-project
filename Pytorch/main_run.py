@@ -65,7 +65,7 @@ start_time = algorithm.open_clock()
 train_data, train_label, test_data, test_label = data_info.load_celeba(
     image_path = "/kaggle/working/AI-project/Pytorch/assets/LARGE_FACE/img_align_celeba",
     attribute_path = "/kaggle/working/AI-project/Pytorch/assets/LARGE_FACE/list_attr_celeba.csv",
-    number_images = 120000,
+    number_images = 100000,
     channels = 3,
     labels = 40,  
     image_size = [96, 96],
@@ -82,7 +82,7 @@ test_label = test_label.to(device)
 
 nn_cnns = cnns.CNNs(device, train_data.shape[1], 40)
 it = nn_cnns.fit(
-    device, train_data, train_label, batch_size = 128, max_it = 300,
+    device, train_data, train_label, batch_size = 128, max_it = 50,
     patience = 10, delta = 1e-4,
     testing_stride = 5, test_data = test_data, test_label = test_label
 )
