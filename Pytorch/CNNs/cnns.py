@@ -35,37 +35,37 @@ class CNNs(module.BaseModule):
                 conv.Conv(device, stride = 1, c_in = c_in, c_out = 32),
                 batch_norm.Batch_Normalization(device, 32),
                 activations.ReLu(alpha = 0.01),
-                pool.Max_Pooling(),
+                pool.Combined_Pooling(device),
 
                 conv.Conv(device, stride = 1, c_in = 32, c_out = 64),
                 batch_norm.Batch_Normalization(device, 64),
                 activations.ReLu(alpha = 0.01),
-                pool.Max_Pooling(),
+                pool.Combined_Pooling(device),
 
                 conv.Conv(device, stride = 1, c_in = 64, c_out = 128),
                 batch_norm.Batch_Normalization(device, 128),
                 activations.ReLu(alpha = 0.01),
-                pool.Max_Pooling(),
+                pool.Combined_Pooling(device),
 
                 conv.Conv(device, stride = 1, c_in = 128, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.01),
-                pool.Max_Pooling(),
+                pool.Combined_Pooling(device),
 
                 conv.Conv(device, stride = 1, c_in = 256, c_out = 256),
                 batch_norm.Batch_Normalization(device, 256),
                 activations.ReLu(alpha = 0.01),
                 pool.Average_Pooling(),
 
-                conv.Conv(device = device, kernel_size = 1, padding = 0, stride = 1, c_in = 256, c_out = 32),
-                batch_norm.Batch_Normalization(device, 32),
+                conv.Conv(device = device, kernel_size = 1, padding = 0, stride = 1, c_in = 256, c_out = 64),
+                batch_norm.Batch_Normalization(device, 64),
                 activations.ReLu(alpha = 0.01),
                 flatten.Flatten()
             ]
         )
 
         # 36864 / 16
-        self.nn_mlps = mlps.MLPs(device, 288, c_out)
+        self.nn_mlps = mlps.MLPs(device, 288*2, c_out)
         self.opti = adam.Adams(
             device = device,
             layers = self.sequential.parameters() + self.nn_mlps.sequential.parameters(),
@@ -139,7 +139,7 @@ class CNNs(module.BaseModule):
                 self.nn_mlps.train()
 
                 loss = self.nn_mlps.sequential.get_loss(test_label, pred[1])[0]
-                print("TEST LOSS: " + str(loss.item()))
+                print(" -> TEST LOSS: " + str(loss.item()))
             else:
                 print("IT #" + str(it) + ": " + "LOSS " + str(total_loss))
         return max_it
