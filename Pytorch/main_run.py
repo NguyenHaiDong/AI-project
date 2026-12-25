@@ -67,7 +67,7 @@ train_data, train_label, test_data, test_label = data_info.load_celeba(
     attribute_path = "/kaggle/working/AI-project/Pytorch/assets/LARGE_FACE/list_attr_celeba.csv",
     number_images = 100000,
     channels = 3,
-    labels = 40,  
+    labels = ["Male"],  
     image_size = [96, 96],
     divide = [75.0, 25.0],
 )
@@ -80,7 +80,7 @@ train_label = train_label.to(device)
 test_data = test_data.to(device)
 test_label = test_label.to(device)
 
-nn_cnns = cnns.CNNs(device, train_data.shape[1], 40)
+nn_cnns = cnns.CNNs(device, train_data.shape[1], 1)
 it = nn_cnns.fit(
     device, train_data, train_label, batch_size = 128, max_it = 50,
     patience = 10, delta = 1e-4,
